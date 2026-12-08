@@ -47,6 +47,14 @@ pub(crate) struct Cli {
     #[arg(short = 'm', long = "move", conflicts_with_all = ["auto", "no_auto", "forced_type"])]
     pub(crate) move_mode: bool,
 
+    /// Edit each resulting non-directory path using MKA_EDITOR, VISUAL, or EDITOR
+    #[arg(short, long)]
+    pub(crate) edit: bool,
+
+    /// Open each resulting path using MKA_OPEN or the platform opener
+    #[arg(short, long)]
+    pub(crate) open: bool,
+
     /// Use suffix-based type inference (the default)
     #[arg(short = 'a', long, conflicts_with_all = ["no_auto", "forced_type"])]
     pub(crate) auto: bool,
@@ -117,6 +125,15 @@ pub(crate) enum Request {
         link_name: PathBuf,
         directory_hint: bool,
     },
+}
+
+impl Request {
+    pub(crate) fn path(&self) -> &Path {
+        match self {
+            Self::File(path) | Self::Directory(path) => path,
+            Self::Link { link_name, .. } => link_name,
+        }
+    }
 }
 
 pub(crate) fn requests(cli: &Cli) -> Result<Vec<Request>> {

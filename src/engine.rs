@@ -9,17 +9,21 @@ use crate::platform::{self, LinkKind};
 
 mod moving;
 
-pub(crate) fn run(cli: Cli) -> Result<()> {
+pub(crate) fn run(cli: &Cli) -> Result<Vec<PathBuf>> {
     if cli.move_mode {
         return moving::run(cli);
     }
-    let requests = requests(&cli)?;
     let mut plan = Plan::new(cli.no_parents, cli.no_exist_ok);
-    for request in requests {
+    let mut targets = Vec::new();
+    for request in requests(cli)? {
+        if cli.edit || cli.open {
+            targets.push(request.path().to_owned());
+        }
         plan.add_request(request)?;
     }
     plan.preflight()?;
-    plan.execute()
+    plan.execute()?;
+    Ok(targets)
 }
 
 #[derive(Clone, Debug, Eq, PartialEq)]

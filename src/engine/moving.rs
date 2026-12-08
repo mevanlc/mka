@@ -8,8 +8,13 @@ use crate::cli::{Cli, move_request};
 use crate::error::{MkaError, Result};
 use crate::platform::ends_in_separator;
 
-pub(super) fn run(cli: Cli) -> Result<()> {
-    MovePlan::preflight(&cli)?.execute()
+pub(super) fn run(cli: &Cli) -> Result<Vec<PathBuf>> {
+    let moves = MovePlan::preflight(cli)?.execute()?;
+    if cli.edit || cli.open {
+        Ok(moves.into_iter().map(|item| item.destination).collect())
+    } else {
+        Ok(Vec::new())
+    }
 }
 
 #[derive(Debug)]
@@ -124,17 +129,20 @@ impl MovePlan {
         Ok(Self { directories, moves })
     }
 
-    fn execute(self) -> Result<()> {
+    fn execute(self) -> Result<Vec<Move>> {
         self.execute_with(|source, destination| renamest::rename_exclusive(source, destination))
     }
 
-    fn execute_with(self, mut rename: impl FnMut(&Path, &Path) -> io::Result<()>) -> Result<()> {
+    fn execute_with(
+        self,
+        mut rename: impl FnMut(&Path, &Path) -> io::Result<()>,
+    ) -> Result<Vec<Move>> {
         self.directories.execute()?;
-        for item in self.moves {
+        for item in &self.moves {
             rename(&item.source, &item.destination)
                 .map_err(|error| move_error(&item.source, &item.destination, error))?;
         }
-        Ok(())
+        Ok(self.moves)
     }
 }
 

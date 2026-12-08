@@ -4,10 +4,10 @@
 directories, and symbolic links, and moves existing objects into new directories.
 It supports macOS, Linux, Windows, FreeBSD, NetBSD, and OpenBSD.
 
-Successful creation is silent. Creating an object that already has the requested
-type is normally a no-op: existing regular files are not truncated or touched,
-existing directories are accepted, and existing symbolic links are accepted only
-when their stored target is exactly the requested target.
+By default, successful creation is silent. Creating an object that already has
+the requested type is normally a no-op: existing regular files are not truncated
+or touched, existing directories are accepted, and existing symbolic links are
+accepted only when their stored target is exactly the requested target.
 
 ## Usage
 
@@ -141,7 +141,37 @@ Moves are supported on Linux, macOS, Windows, and FreeBSD where native
 no-replace renames are available. Older FreeBSD installations, NetBSD, and
 OpenBSD report unsupported moves. Unsupported filesystems and moves across
 filesystems also produce errors: there is no copy-and-delete or non-atomic
-fallback. Successful moves are silent.
+fallback. By default, successful moves are silent.
+
+### Editing and opening paths
+
+Put these options before the path operands.
+
+```console
+mka -e notes/today.md
+mka -o notes/
+mka -me draft.md archive/
+```
+
+`-e` / `--edit` edits each resulting path except directories and symlinks to
+directories. It uses the first nonempty command in `MKA_EDITOR`, `VISUAL`, and
+`EDITOR`. On Unix, it then tries `nvim`, `vim`, and `vi` in that order. On Windows,
+the default is `notepad.exe`.
+
+`-o` / `--open` opens each resulting file, directory, or symlink. `MKA_OPEN`
+overrides the platform default. Windows uses `explorer.exe`, macOS uses `open`,
+and Linux tries `xdg-open` followed by `gio open` if `xdg-open` cannot start.
+Other platforms require `MKA_OPEN`.
+
+These variables accept an executable followed by optional arguments, such as
+`code --wait`. Use quotes around an executable path or argument containing
+spaces. `mka` appends the absolute path as a separate argument.
+
+Both options run after the entire filesystem operation succeeds. They act on
+each requested result, including a symlink's name or the final path of a moved
+object. When both flags are present, editing precedes opening for each path.
+Launch errors go to stderr. The default Windows opener reports failures to
+start Explorer. The exit status still reflects the filesystem operation.
 
 ### Shell completions
 
@@ -173,8 +203,9 @@ marker from the stored symlink target because retaining it produces an invalid
 reparse target; Unix stores the target exactly as written after `@` decoding.
 
 Path syntax, permissions, and the final operating-system error text may differ
-between platforms. Runtime failures exit with status 1, invalid command-line
-syntax exits with status 2, and success exits with status 0.
+between platforms. Filesystem failures exit with status 1, invalid command-line
+syntax exits with status 2, and successful filesystem operations exit with
+status 0.
 
 ## Install and develop
 

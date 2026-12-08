@@ -18,6 +18,8 @@ fn help_describes_the_auto_and_forced_interfaces() {
     assert!(stdout.contains("--no-exist-ok[=<TYPE>]"));
     assert!(stdout.contains("mka --completion <SHELL>"));
     assert!(stdout.contains("-m, --move"));
+    assert!(stdout.contains("-e, --edit"));
+    assert!(stdout.contains("-o, --open"));
     assert!(stdout.contains("mka --move [OPTIONS] <SOURCE>... <DEST>"));
     assert!(stdout.contains("mka TARGET@ [LINK_NAME]"));
     assert!(output.stderr.is_empty());
@@ -83,6 +85,8 @@ fn completions_are_output_only_for_every_supported_shell() {
         assert!(stdout.contains("completion"), "{shell}: {stdout}");
         assert!(stdout.contains("no-parents"), "{shell}: {stdout}");
         assert!(stdout.contains("move"), "{shell}: {stdout}");
+        assert!(stdout.contains("edit"), "{shell}: {stdout}");
+        assert!(stdout.contains("open"), "{shell}: {stdout}");
         assert!(output.stderr.is_empty());
         assert_eq!(root.path().read_dir().unwrap().count(), 0);
     }
@@ -95,6 +99,8 @@ fn invalid_completion_requests_do_not_create_paths() {
         vec!["--completion", "invalid-shell"],
         vec!["--completion", "zsh", "nested/file"],
         vec!["--completion", "zsh", "--no-parents"],
+        vec!["--completion", "zsh", "--edit"],
+        vec!["--open", "--completion", "zsh"],
         vec!["--type", "d", "--completion", "bash", "directory"],
         vec!["--move", "--completion", "bash"],
     ] {

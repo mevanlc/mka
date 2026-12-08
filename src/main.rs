@@ -1,6 +1,7 @@
 mod cli;
 mod engine;
 mod error;
+mod launch;
 mod platform;
 
 use std::io::{self, Write};
@@ -43,5 +44,8 @@ fn run(cli: Cli) -> Result<()> {
         };
     }
 
-    engine::run(cli)
+    for target in engine::run(&cli)? {
+        launch::run(&cli, &target);
+    }
+    Ok(())
 }
