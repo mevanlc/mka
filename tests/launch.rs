@@ -65,7 +65,11 @@ mod unix {
         let path = root.join(name);
         fs::write(
             &path,
-            "#!/bin/sh\nfor target do :; done\n[ -e \"$target\" ] || exit 97\nprintf '%s\\n' \"${0##*/}\" \"$@\"\n",
+            r#"#!/bin/sh
+            for target do :; done
+            [ -e "$target" ] || exit 97
+            command -p printf '%s\n' "${0##*/}" "$@"
+            "#,
         )
         .unwrap();
         fs::set_permissions(path, fs::Permissions::from_mode(0o755)).unwrap();
